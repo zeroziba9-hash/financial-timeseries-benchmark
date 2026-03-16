@@ -186,7 +186,23 @@ python scripts\plot_korean_dashboard.py
 
 ---
 
-## 9) 주의사항
+## 9) 결과 미리보기 (Charts)
+
+### 전체 리더보드
+
+![overall leaderboard](outputs_finance/overall_korean_leaderboard.png)
+
+### 종목별 예시 대시보드 (삼성전자)
+
+![005930 dashboard](outputs_finance/005930.KS_korean_dashboard.png)
+
+### 종목별 예시 학습곡선 (삼성전자)
+
+![005930 learning curves](outputs_finance/005930.KS_learning_curves_ko.png)
+
+---
+
+## 10) 주의사항
 
 - 이 프로젝트는 연구/학습용 벤치마크입니다.
 - 투자 조언이 아닙니다.
