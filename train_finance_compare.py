@@ -83,35 +83,6 @@ def train_one(name, model, train_loader, val_loader, test_loader, device, epochs
     }
 
 
-def plot_results(results, out_dir, symbol):
-    import matplotlib.pyplot as plt
-
-    os.makedirs(out_dir, exist_ok=True)
-
-    plt.figure(figsize=(10, 6))
-    for r in results:
-        plt.plot(r["val_losses"], label=r["name"])
-    plt.title(f"{symbol} Validation MSE")
-    plt.xlabel("Epoch")
-    plt.ylabel("MSE")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, f"{symbol}_val_loss.png"), dpi=140)
-    plt.close()
-
-    plt.figure(figsize=(11, 6))
-    true_vals = results[0]["trues"][:300]
-    plt.plot(true_vals, label="True", linewidth=2)
-    for r in results:
-        plt.plot(r["preds"][:300], label=r["name"], alpha=0.85)
-    plt.title(f"{symbol} Next-day Return Prediction (first 300)")
-    plt.xlabel("Index")
-    plt.ylabel("Return")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, f"{symbol}_pred_compare.png"), dpi=140)
-    plt.close()
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -188,8 +159,8 @@ def main():
     print(metrics.to_string(index=False))
     print(f"Saved: {csv_path}")
 
-    plot_results(results, args.out_dir, args.symbol)
-    print(f"Saved plots in: {args.out_dir}")
+    print(f"Saved metrics in: {args.out_dir}")
+    print("Tip: run 'python plot_korean_dashboard.py' to generate easy Korean dashboards.")
 
 
 if __name__ == "__main__":
