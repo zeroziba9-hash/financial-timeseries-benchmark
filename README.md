@@ -40,7 +40,7 @@ python plot_results.py
 
 ---
 
-## Finance benchmark (LSTM / GRU / BiLSTM / TransformerEnc)
+## Finance benchmark (LSTM / GRU / BiLSTM / TransformerEnc / TCN)
 
 ### Run
 ```bash
