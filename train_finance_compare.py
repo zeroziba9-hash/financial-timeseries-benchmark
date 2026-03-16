@@ -129,6 +129,7 @@ def main():
 
     results = []
     rows = []
+    history_rows = []
     for name, model in models.items():
         print(f"\n=== {name} ===")
         r = train_one(name, model, train_loader, val_loader, test_loader, device, epochs=args.epochs, lr=args.lr)
@@ -150,14 +151,30 @@ def main():
         )
         rows.append(row)
 
+        for ep, (tr, va) in enumerate(zip(r["train_losses"], r["val_losses"]), start=1):
+            history_rows.append(
+                {
+                    "symbol": args.symbol,
+                    "model": name,
+                    "epoch": ep,
+                    "train_mse": tr,
+                    "val_mse": va,
+                }
+            )
+
     os.makedirs(args.out_dir, exist_ok=True)
     metrics = pd.DataFrame(rows).sort_values("test_mse")
     csv_path = os.path.join(args.out_dir, f"{args.symbol}_metrics.csv")
     metrics.to_csv(csv_path, index=False)
 
+    history_df = pd.DataFrame(history_rows)
+    history_path = os.path.join(args.out_dir, f"{args.symbol}_history.csv")
+    history_df.to_csv(history_path, index=False)
+
     print("\n=== Metrics ===")
     print(metrics.to_string(index=False))
     print(f"Saved: {csv_path}")
+    print(f"Saved: {history_path}")
 
     print(f"Saved metrics in: {args.out_dir}")
     print("Tip: run 'python plot_korean_dashboard.py' to generate easy Korean dashboards.")
