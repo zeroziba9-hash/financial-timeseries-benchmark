@@ -12,6 +12,17 @@ MODEL_COLORS = {
     "TCN": "#9467bd",
 }
 
+ASSET_NAMES = {
+    "005930.KS": "삼성전자",
+    "000660.KS": "SK하이닉스",
+    "035420.KS": "NAVER",
+    "035720.KQ": "카카오",
+    "051910.KS": "LG화학",
+    "207940.KS": "삼성바이오로직스",
+    "AAPL": "애플",
+    "BTC-USD": "비트코인",
+}
+
 
 def set_korean_font():
     plt.rcParams["font.family"] = "Malgun Gothic"
@@ -22,12 +33,18 @@ def _color_for(model: str):
     return MODEL_COLORS.get(model, "#7f7f7f")
 
 
+def _asset_label(symbol: str) -> str:
+    name = ASSET_NAMES.get(symbol, symbol)
+    return f"{name} ({symbol})"
+
+
 def plot_symbol_dashboard(csv_path: str, out_dir: str):
     df = pd.read_csv(csv_path).copy()
     symbol = str(df["symbol"].iloc[0])
+    asset = _asset_label(symbol)
 
     fig, axes = plt.subplots(2, 2, figsize=(14, 9))
-    fig.suptitle(f"{symbol} 모델 비교 대시보드", fontsize=16, fontweight="bold")
+    fig.suptitle(f"모델 비교 대시보드\n대상 자산: {asset}", fontsize=16, fontweight="bold")
 
     # 1) 오차(MSE)
     ax = axes[0, 0]
@@ -78,12 +95,13 @@ def plot_symbol_dashboard(csv_path: str, out_dir: str):
 def plot_symbol_learning_curves(history_csv: str, out_dir: str):
     hist = pd.read_csv(history_csv)
     symbol = str(hist["symbol"].iloc[0])
+    asset = _asset_label(symbol)
     models = list(hist["model"].drop_duplicates())
 
     cols = 3
     rows = (len(models) + cols - 1) // cols
     fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 3.8 * rows), squeeze=False)
-    fig.suptitle(f"{symbol} 모델별 학습 곡선", fontsize=16, fontweight="bold")
+    fig.suptitle(f"모델별 학습 곡선\n대상 자산: {asset}", fontsize=16, fontweight="bold")
 
     for i, m in enumerate(models):
         r, c = divmod(i, cols)
