@@ -70,7 +70,35 @@ Repository: https://github.com/zeroziba9-hash/financial-timeseries-benchmark.git
 
 ---
 
-## 5) 주요 코드 (Key files)
+## 5) 주요 모델 설명
+
+- **LSTM**
+  - 장기 의존성(먼 과거 정보) 반영에 강한 순환신경망.
+  - 금융 시계열에서 기본 베이스라인으로 자주 사용됨.
+
+- **GRU**
+  - LSTM보다 구조가 단순해서 학습이 빠르고 가벼움.
+  - 데이터가 많지 않을 때 안정적인 성능을 보이는 경우가 많음.
+
+- **BiLSTM**
+  - 양방향 시퀀스 인코딩으로 표현력이 높음.
+  - 오프라인 백테스트에서는 강할 수 있지만, 실시간 적용 시 미래정보 누수 방지 설계가 중요함.
+
+- **TransformerEnc**
+  - Self-Attention 기반으로 시점 간 관계를 유연하게 학습.
+  - 복잡한 패턴을 잡는 데 유리하지만, 계산량/튜닝 난이도가 상대적으로 높음.
+
+- **TCN (Temporal Convolutional Network)**
+  - Dilated Causal Convolution으로 긴 시퀀스를 효율적으로 처리.
+  - 학습 안정성과 속도 측면에서 실용적인 대안 모델.
+
+- **LightGBM**
+  - 트리 기반 부스팅 모델로, 표형 피처(기술지표/수익률 등)에서 매우 강력한 베이스라인.
+  - 금융 데이터에서는 딥러닝보다 더 좋은 성능을 내는 경우도 흔함.
+
+---
+
+## 6) 주요 코드 (Key files)
 
 ### 학습/실행
 - `scripts/train_finance_compare.py`
