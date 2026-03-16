@@ -10,6 +10,8 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+from lightgbm import LGBMRegressor
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -90,6 +92,43 @@ def train_one(name, model, train_loader, val_loader, test_loader, device, epochs
     }
 
 
+def train_lightgbm(X_train, y_train, X_val, y_val, X_test, y_test, seed=42):
+    n_feat = X_train.shape[1] * X_train.shape[2]
+    Xtr = X_train.reshape(len(X_train), n_feat)
+    Xva = X_val.reshape(len(X_val), n_feat)
+    Xte = X_test.reshape(len(X_test), n_feat)
+
+    t0 = time.perf_counter()
+    model = LGBMRegressor(
+        n_estimators=300,
+        learning_rate=0.03,
+        num_leaves=31,
+        subsample=0.9,
+        colsample_bytree=0.9,
+        objective="regression",
+        random_state=seed,
+    )
+    model.fit(Xtr, y_train)
+    sec = time.perf_counter() - t0
+
+    pred_val = model.predict(Xva)
+    pred_test = model.predict(Xte)
+
+    val_mse = mean_squared_error(y_val, pred_val)
+    test_mse = mean_squared_error(y_test, pred_test)
+    test_mae = mean_absolute_error(y_test, pred_test)
+
+    return {
+        "name": "LightGBM",
+        "train_losses": [float("nan")],
+        "val_losses": [float(val_mse)],
+        "test_mse": float(test_mse),
+        "test_mae": float(test_mae),
+        "preds": pred_test,
+        "trues": y_test,
+        "train_seconds": sec,
+    }
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -168,6 +207,25 @@ def main():
                     "val_mse": va,
                 }
             )
+
+    print("\n=== LightGBM ===")
+    r = train_lightgbm(X_train, y_train, X_val, y_val, X_test, y_test, seed=args.seed)
+    results.append(r)
+    dir_acc = directional_accuracy(r["trues"], r["preds"])
+    bt, _ = simple_long_short_backtest(r["trues"], r["preds"], fee_bps=5.0)
+    rows.append(
+        merge_metrics_row(
+            {
+                "symbol": args.symbol,
+                "model": "LightGBM",
+                "test_mse": r["test_mse"],
+                "test_mae": r["test_mae"],
+                "train_seconds": r["train_seconds"],
+            },
+            bt,
+            dir_acc,
+        )
+    )
 
     os.makedirs(args.out_dir, exist_ok=True)
     metrics = pd.DataFrame(rows).sort_values("test_mse")

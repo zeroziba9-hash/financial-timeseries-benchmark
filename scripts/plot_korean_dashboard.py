@@ -10,6 +10,7 @@ MODEL_COLORS = {
     "BiLSTM": "#ff7f0e",
     "TransformerEnc": "#d62728",
     "TCN": "#9467bd",
+    "LightGBM": "#8c564b",
 }
 
 ASSET_NAMES = {

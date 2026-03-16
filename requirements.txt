@@ -4,3 +4,4 @@ matplotlib
 pandas
 yfinance
 scikit-learn
+lightgbm
