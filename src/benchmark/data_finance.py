@@ -8,8 +8,13 @@ def download_ohlcv(symbol: str, start: str = "2018-01-01", end: str | None = Non
     df = yf.download(symbol, start=start, end=end, auto_adjust=True, progress=False)
     if df.empty:
         raise ValueError(f"No data for symbol: {symbol}")
+
+    # yfinance may return MultiIndex columns like ('Close', 'BTC-USD')
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = [c[0] for c in df.columns]
+
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna().copy()
-    df.columns = [c.lower() for c in df.columns]
+    df.columns = [str(c).lower() for c in df.columns]
     return df
 
 

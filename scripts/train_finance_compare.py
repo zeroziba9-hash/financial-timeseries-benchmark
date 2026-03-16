@@ -1,7 +1,9 @@
 import argparse
 import os
 import random
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -9,9 +11,14 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from backtest import directional_accuracy, merge_metrics_row, simple_long_short_backtest
-from data_finance import add_basic_features, download_ohlcv, make_sequences, split_scale_sequences
-from models_finance import build_finance_models
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from benchmark.backtest import directional_accuracy, merge_metrics_row, simple_long_short_backtest
+from benchmark.data_finance import add_basic_features, download_ohlcv, make_sequences, split_scale_sequences
+from benchmark.models_finance import build_finance_models
 
 
 def set_seed(seed):

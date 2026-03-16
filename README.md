@@ -1,24 +1,10 @@
-# RNN Family Benchmark (Vanilla RNN / LSTM / GRU / BiLSTM)
+# RNN / Finance Benchmark Workspace
 
-Quick benchmark project to compare sequence models on the **same synthetic time-series dataset**.
-
-## Models
-- Vanilla RNN
-- LSTM
-- GRU
-- BiLSTM
-
-## What it does
-- Generates a noisy sine-wave dataset
-- Builds sliding windows `(seq_len -> next value)`
-- Trains each model under the same settings
-- Reports:
-  - Test MSE / MAE
-  - Training time
-- Saves:
-  - `outputs/metrics.csv`
-  - `outputs/loss_curves.png`
-  - `outputs/prediction_compare.png`
+## 폴더 구조
+- `src/benchmark/` : 모델/데이터/백테스트 로직
+- `scripts/` : 학습/그래프 생성 실행 스크립트
+- `examples/` : 학습용 예제 코드
+- `outputs_finance/` : 결과 CSV/그래프
 
 ## Setup
 ```bash
@@ -28,44 +14,34 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Run benchmark
+## 실행
+### 1) 금융 벤치마크
 ```bash
-python train_compare.py --epochs 40 --batch-size 64 --hidden-size 64 --seq-len 40
+python scripts\train_finance_compare.py --symbol 005930.KS --start 2018-01-01 --epochs 30 --seq-len 30
 ```
 
-## Optional: re-plot from saved CSV
+### 2) 한국어 대시보드 그래프 생성
 ```bash
-python plot_results.py
+python scripts\plot_korean_dashboard.py
 ```
 
----
-
-## Finance benchmark (LSTM / GRU / BiLSTM / TransformerEnc / TCN)
-
-### Run
+### 3) 합성 시계열 벤치마크(연습용)
 ```bash
-python train_finance_compare.py --symbol BTC-USD --start 2018-01-01 --epochs 30 --seq-len 30
+python scripts\train_compare.py --epochs 40 --batch-size 64 --hidden-size 64 --seq-len 40
 ```
 
-Try another asset:
+### 4) 체인룰 RNN 예제
 ```bash
-python train_finance_compare.py --symbol AAPL --start 2018-01-01 --epochs 30 --seq-len 30
+python examples\rnn_chainrule_example.py
 ```
 
-### Outputs
+## 금융 결과물
 - `outputs_finance/<SYMBOL>_metrics.csv`
-- `outputs_finance/<SYMBOL>_val_loss.png`
-- `outputs_finance/<SYMBOL>_pred_compare.png`
+- `outputs_finance/<SYMBOL>_history.csv`
+- `outputs_finance/<SYMBOL>_korean_dashboard.png`
+- `outputs_finance/<SYMBOL>_learning_curves_ko.png`
+- `outputs_finance/overall_korean_leaderboard.png`
 
-### Metrics included
-- Test MSE / MAE
-- Directional accuracy
-- Simple long/short backtest (with transaction fee)
-  - Sharpe (daily annualized)
-  - Total return
-  - Max drawdown
-
-## Notes
-- If CUDA is available, training uses GPU automatically.
-- For fair comparison, all models use the same train/val/test split and optimizer settings.
-- This is a learning/research benchmark, not investment advice.
+## 참고
+- 모델명은 영어, 그래프 라벨은 한글 중심으로 표시.
+- 투자 조언 목적이 아닌 연구/학습용 벤치마크.
